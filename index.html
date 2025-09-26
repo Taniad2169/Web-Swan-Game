@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <title>WebSwan Digital Marketing Game</title>
+    <style>
+        /* All your CSS preserved, no changes to layout/design */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: sans-serif; margin: 0; padding: 0; background: #f9fafb; overflow-x: hidden; min-width: 320px; }
+        .outer-page-wrapper { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; min-height: 100vh; padding: 20px 15px; width: 100%; }
+        header { background: #14beb2; color: white; padding: 1rem 0.75rem; text-align: center; font-size: 1.2rem; font-weight: bold; width: 100%; margin-bottom: 20px; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); max-width: 100%; }
+        header h1 { margin: 0; font-size: 1.5rem; line-height: 1.2; margin-bottom: 0.5rem; }
+        header p { margin: 0.5rem auto 0; font-size: 0.9rem; line-height: 1.4; word-wrap: break-word; max-width: 95%; }
+        .main-form-and-game-container { background: white; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); border-radius: 15px; padding: 10px; display: flex; align-items: flex-start; gap: 10px; width: 100%; max-width: 700px; flex-grow: 1; flex-shrink: 1; min-width: 0; overflow: hidden; }
+        form { display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; width: 100%; flex-grow: 1; min-width: 0; }
+        label { font-weight: 600; white-space: normal; }
+        input, select, textarea { padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px; width: 100%; min-width: 0; }
+        .flex-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        #website-container { display: none; align-items: center; gap: 0.25rem; width: 100%; flex-wrap: wrap; }
+        #website-container span { white-space: nowrap; flex-shrink: 0; }
+        #website-container input { flex-grow: 1; min-width: 100px; }
+        /* Style applied to start, submit, and exit buttons */
+        #start-game-btn, #submit-answer, #exit-game-btn, .contact-form button[type="submit"] { padding: 0.75rem; background: #1d4ed8; color: white; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; margin-top: 1rem; width: 100%; }
+        #start-game-btn:hover, #submit-answer:hover, #exit-game-btn:hover, .contact-form button[type="submit"]:hover { background: #103ba6; }
+        .question-block { background: white; padding: 1.5rem; margin: auto; width: 100%; border-radius: 15px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); flex-grow: 1; min-width: 0; }
+        .question-block h2 { margin-bottom: 1rem; }
+        .question-block ul { list-style: none; padding: 0; text-align: left; }
+        .question-block li { margin-bottom: 0.5rem; }
+        .question-block label { display: flex; align-items: center; padding: 5px 0; width: 100%; }
+        .question-block input[type="radio"] { width: auto; flex-shrink: 0; margin-right: 8px; }
+        #result { margin-top: 1rem; font-weight: bold; word-wrap: break-word; }
+        .scroll-container { 
+            width: 100%; 
+            height: auto; 
+            max-height: calc(100vh - 200px); 
+            overflow-y: scroll; 
+            overflow-x: hidden; 
+            box-sizing: border-box; 
+            flex-grow: 1; 
+            scrollbar-width: none; 
+            -ms-overflow-style: none;
+            scroll-behavior: smooth; /* Global smooth scroll for content */
+        }
+        .scroll-container::-webkit-scrollbar { display: none; }
+        .scroll-buttons { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 10px 0; flex-shrink: 0; }
+        .scroll-btn { background: #1d4ed8; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 1.5rem; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); transition: background 0.3s ease; }
+        .scroll-btn:hover { background: #103ba6; }
+        footer { width: 100%; margin-top: 20px; padding: 15px 0.75rem; text-align: center; font-size: 0.85rem; color: #555; border-top: 1px solid #eee; background: #f9fafb; border-radius: 8px; box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05); word-wrap: break-word; max-width: 100%; }
+        footer h2 { margin: 0; font-size: 1.1rem; margin-bottom: 0.5rem; }
+        footer a { color: #1d4ed8; text-decoration: none; font-weight: 600; }
+        footer a:hover { text-decoration: underline; }
+        .correct-explanation { color: #084B8D; margin-top: 15px; padding: 10px; background-color: #e6ffe6; border-left: 5px solid #4caf50; font-size: 0.9em; word-wrap: break-word; }
+        @media (max-width: 768px) {
+            .outer-page-wrapper { padding: 15px 10px; }
+            header { padding: 1rem 0.5rem; border-radius: 0; }
+            footer { padding: 10px 0.5rem; border-radius: 0; }
+            .main-form-and-game-container { flex-direction: column; align-items: center; box-shadow: none; border-radius: 0; padding: 5px; max-width: 100%; }
+            form, .question-block { padding: 0.75rem; box-shadow: none; border-radius: 0; width: 100%; }
+            .scroll-buttons { flex-direction: row; justify-content: space-around; margin-top: 10px; padding: 5px 0; width: 100%; }
+            .scroll-btn { width: 35px; height: 35px; font-size: 1.2rem; }
+            .scroll-container { max-height: calc(100vh - 120px); }
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.05); }}
+        @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); }}
+        .animated-text { animation: pulse 1s infinite alternate; font-size: 1.2em; }
+        .animated-emoji { display: inline-block; animation: bounce 0.5s infinite alternate; font-size: 2em; }
+        /* Existing prize image animations */
+        @keyframes swan-on-water { 0% { transform: translateY(0); } 50% { transform: translateY(-3px) rotate(1deg); } 100% { transform: translateY(0); }}
+        .image-swan {
+            animation: swan-on-water 2s infinite ease-in-out;
+            display: block;
+            margin: 15px auto;
+            width: 150px;
+            height: auto;
+        }
+        /* Confetti styles */
+        .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 9999; }
+        .confetti { position: absolute; width: 10px; height: 10px; background-color: #f0f; opacity: 0; animation: confetti-fall 3s ease-out forwards; }
+        @keyframes confetti-fall { 0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }}
+        /* Message Box Overlay styles (for future use/standard template) */
+        .message-box-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); display: flex; justify-content: center; align-items: center; z-index: 10000; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
+        .message-box-overlay.show { opacity: 1; visibility: visible; }
+        .message-box-content { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); text-align: center; max-width: 400px; width: 90%; transform: translateY(-20px); transition: transform 0.3s ease; }
+        .message-box-overlay.show .message-box-content { transform: translateY(0); }
+        .message-box-content h3 { margin-top: 0; color: #1d4ed8; }
+        .message-box-content p { margin-bottom: 20px; line-height: 1.5; }
+        .message-box-content button { background: #1d4ed8; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; }
+        .message-box-content button:hover { background: #103ba6; }
+    </style>
+</head>
+<body>
+    <div class="outer-page-wrapper">
+        <header>
+            <h1>Sign Up for a Free Website Demo & Play to Win a Digital Marketing Prize!</h1>
+            <p>
+                Welcome to the <b>WebSwan Digital Marketing Solutions</b> game! To start, simply fill out the application form below.
+            </p>
+            <ul style="list-style-type: disc; text-align: left; margin: 1rem auto; max-width: 95%; padding-left: 1.5rem; font-size: 0.9rem; line-height: 1.4;">
+                <li><b>No cost, no obligation, no pressure.</b></li>
+                <li>First, we gather the necessary information from you to understand your needs and concerns.</li>
+                <li>Next, we design a <b>free website demo</b> tailored just for you and share it during a personalized presentation.</li>
+                <li>We'll need just <b>15 minutes</b> of your time for the demo presentation. Please ensure you have a laptop or desktop available for the best experience.</li>
+                <li>If you are satisfied and want to move forward, then we are in business! If not, you don't have to pay a dime.</li>
+                <li>It's your chance to see how we can bring your vision to life! Fill out the form now and let's get started on creating something amazing together!</li>
+            </ul>
+            <p>
+                Once you’ve filled out the application, you’ll enter the fun game! This game will help you learn more about digital marketing in an engaging and interactive way. You’ll answer questions on topics like SEO, social media, and other marketing strategies. You have <b>three chances</b> to answer correctly—if you miss a question, you’ll have two more attempts to win! If you win, the game will tell you what prize you’ve earned, such as discounts on services like reputation management or SEO. After the game, I’ll contact you personally to help you claim your prize!
+            </p>
+            <p>
+                Remember, you can <b>only win once</b>, and you’ll know right away what you’ve won.
+            </p>
+        </header>
+        <div class="main-form-and-game-container">
+            <div class="scroll-buttons">
+                <button class="scroll-btn scroll-up-btn">↑</button>
+                <button class="scroll-btn scroll-down-btn">↓</button>
+            </div>
+            <div class="scroll-container" id="game">
+                <section id="form-section">
+                    <form id="demo-form" method="POST" action="https://formbold.com/s/9ByVd">
+                        <input type="hidden" name="_gotcha">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" required />
+
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" required />
+
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" required />
+
+                        <label for="business">Name of Business</label>
+                        <input type="text" id="business" name="business" required />
+
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" required />
+
+                        <label for="state">State</label>
+                        <select id="state" name="state" required>
+                            <option value="">Select a State</option>
+                        </select>
+
+                        <label for="years">How many years have you been in business?</label>
+                        <select id="years" name="years" required>
+                            <option value="">Select</option>
+                            <option value="Less than 6 months">Less than 6 months</option>
+                            <option value="1 year">1 year</option>
+                            <option value="2 years">2 years</option>
+                            <option value="3 years">3 years</option>
+                            <option value="5 years">5 years</option>
+                            <option value="10+ years">10+ years</option>
+                        </select>
+
+                        <label>Do you have a website?</label>
+                        <div class="flex-row" id="hasWebsiteGroup">
+                            <label><input type="radio" id="has-website-yes" name="hasWebsite" value="Yes" required /> Yes</label>
+                            <label><input type="radio" id="has-website-no" name="hasWebsite" value="No" /> No</label>
+                        </div>
+                        <div id="website-container">
+                            <span>https://</span>
+                            <input type="text" id="websiteUrl" name="websiteUrl" placeholder="yourwebsite.com" />
+                        </div>
+                        <button type="button" id="start-game-btn">Play the Fun Game Now!</button>
+                    </form>
+                </section>
+                <section id="game-section" style="display: none">
+                    <form id="question-form" class="question-block">
+                        <h2 id="question-title">Quick Question!</h2>
+                        <p id="question-text"></p>
+                        <ul id="question-options"></ul>
+                        <div id="result"></div>
+                        <button id="submit-answer" type="submit">Submit Answer</button>
+                    </form>
+                </section>
+                <section id="final-message-section" style="display: none;" class="question-block">
+                    <h2 id="final-message-title"></h2>
+                    <p id="final-message-text"></p>
+                    <img id="swan-image" src="https://placehold.co/150x150/14beb2/ffffff?text=WebSwan" alt="WebSwan logo" class="image-swan" />
+                    <button type="button" id="exit-game-btn">Exit Game</button>
+                </section>
+            </div>
+        </div>
+        <footer id="footer">
+            <h2>Disclaimer and Information Collection Notice</h2>
+            <p>
+                By participating in this game, you agree to provide your contact information to enter and play.
+                Please note that the information you provide is used <b>exclusively for the purpose of contacting you if you win a prize</b>.
+                We value your privacy and want to assure you that your personal information will <b>not be sold, shared, or distributed to third parties</b>.
+                The prize you may win will be in the form of a <b>discount towards our services</b>, such as web design, Ad campaign marketing, reputation management or SEO services, which are outlined clearly when you win.
+                We will contact you directly using the details provided in the form to facilitate the prize delivery.
+                Participation is voluntary, and we encourage you to review our <a href="https://www.webswandigitalsolutions.com/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> for further details on how we protect your data.
+            </p>
+        </footer>
+    </div>
+    <div id="confetti-container" class="confetti-container"></div>
+    <div id="customMessageBox" class="message-box-overlay">
+        <div class="message-box-content">
+            <h3 id="messageBoxTitle"></h3>
+            <p id="messageBoxText"></p>
+            <button id="messageBoxCloseBtn">OK</button>
+        </div>
+    </div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // States dropdown population
+    const states = [
+        "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida",
+        "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine",
+        "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska",
+        "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota",
+        "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota",
+        "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"
+    ];
+    const stateSelect = document.getElementById("state");
+    states.forEach(state => {
+        const option = document.createElement("option");
+        option.value = state;
+        option.textContent = state;
+        stateSelect.appendChild(option);
+    });
+
+    // Elements
+    const websiteContainer = document.getElementById("website-container");
+    const websiteYes = document.getElementById("has-website-yes");
+    const websiteNo = document.getElementById("has-website-no");
+    const websiteUrlInput = document.getElementById("websiteUrl");
+    const demoForm = document.getElementById("demo-form");
+    const startGameBtn = document.getElementById("start-game-btn");
+    const exitGameBtn = document.getElementById("exit-game-btn");
+    const gameSection = document.getElementById("game-section");
+    const questionText = document.getElementById("question-text");
+    const questionOptions = document.getElementById("question-options");
+    const resultDiv = document.getElementById("result");
+    const questionForm = document.getElementById("question-form");
+    const finalMessageSection = document.getElementById("final-message-section");
+    const finalMessageTitle = document.getElementById("final-message-title");
+    const finalMessageText = document.getElementById("final-message-text");
+    const confettiContainer = document.getElementById("confetti-container");
+    const scrollContainer = document.getElementById('game');
+    const submitAnswerBtn = document.getElementById("submit-answer"); // Declaring the submit button element
+
+    let currentQuestionIndex = 0;
+    let hasWon = false;
+
+    // List of form fields for sequential smooth scrolling
+    const formFields = [
+        document.getElementById('name'),
+        document.getElementById('phone'),
+        document.getElementById('email'),
+        document.getElementById('business'),
+        document.getElementById('city'),
+        document.getElementById('state'),
+        document.getElementById('years'),
+        document.getElementById('hasWebsiteGroup')
+    ];
+    
+    // Website Yes/No logic
+    const toggleWebsiteFields = () => {
+        if (websiteYes.checked) {
+            websiteContainer.style.display = "flex";
+            websiteUrlInput.setAttribute('required', 'required');
+            if (websiteUrlInput.value === '') {
+                websiteUrlInput.value = 'www.';
+            }
+            // Add website URL to scroll list if "Yes" is selected
+            if (!formFields.includes(websiteUrlInput)) {
+                formFields.splice(formFields.indexOf(document.getElementById('hasWebsiteGroup')) + 1, 0, websiteUrlInput);
+            }
+        } else if (websiteNo.checked) {
+            websiteContainer.style.display = "none";
+            websiteUrlInput.removeAttribute('required');
+            websiteUrlInput.value = '';
+            // Remove website URL from scroll list if "No" is selected
+            const index = formFields.indexOf(websiteUrlInput);
+            if (index > -1) {
+                formFields.splice(index, 1);
+            }
+        }
+    };
+
+    websiteYes.addEventListener("change", toggleWebsiteFields);
+    websiteNo.addEventListener("change", toggleWebsiteFields);
+
+    // Function to scroll to the next field (Smooth Form Scroll)
+    const scrollToNextField = (currentElement) => {
+        const index = formFields.findIndex(field => {
+            return field === currentElement || (field.contains && field.contains(currentElement));
+        });
+
+        if (index !== -1 && index < formFields.length - 1) {
+            const nextElement = formFields[index + 1];
+            if (nextElement.id === 'websiteUrl' && websiteNo.checked) {
+                return; 
+            }
+            setTimeout(() => {
+                nextElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (nextElement.tagName === 'INPUT' || nextElement.tagName === 'SELECT') {
+                    nextElement.focus();
+                }
+            }, 100); 
+        }
+    };
+
+    // Attach scroll handler to all input/select fields on blur
+    formFields.forEach(field => {
+        if (field.tagName === 'INPUT' || field.tagName === 'SELECT') {
+            field.addEventListener('blur', () => {
+                if (field.checkValidity() && field.value.trim() !== "") {
+                    scrollToNextField(field);
+                }
+            });
+        } 
+        else if (field.id === 'hasWebsiteGroup') {
+            field.addEventListener('change', (e) => {
+                if (e.target.name === 'hasWebsite') {
+                    if (e.target.id === 'has-website-yes') {
+                        scrollToNextField(e.target);
+                    } else {
+                        setTimeout(() => {
+                            startGameBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 100);
+                    }
+                }
+            });
+        }
+    });
+
+
+    // Game questions and prizes
+    const gameData = [
+        {
+            question: "Why is a good reputation management strategy important for a business?",
+            options: [
+                "It helps the business get more likes on social media.",
+                "It helps a business control its brand narrative and build trust with potential customers.",
+                "It only matters if a business has bad reviews.",
+                "It's only for large, established companies."
+            ],
+            answer: "It helps a business control its brand narrative and build trust with potential customers.",
+            prize: "your second month of reputation management free! 🗣️"
+        },
+        {
+            question: "Why are ad campaign videos essential for businesses?",
+            options: [
+                "They are highly engaging, can quickly convey a message, and are easily shareable on social media platforms to reach a wider audience.",
+                "They are only effective if they go viral.",
+                "They help businesses avoid paying taxes.",
+                "They are the only way to get a new customer."
+            ],
+            answer: "They are highly engaging, can quickly convey a message, and are easily shareable on social media platforms to reach a wider audience.",
+            prize: "a 20% discount on a premium landing page! 🖥️"
+        },
+        {
+            question: "What does SEO stand for and why is it important for a business website?",
+            options: [
+                "Search Engine Optimization; to improve a website's visibility on search engines.",
+                "Social Engagement Operations; to manage social media posts.",
+                "Site Efficiency Operations; to measure a website's loading speed.",
+                "Sales & E-commerce Objectives; to track online sales."
+            ],
+            answer: "Search Engine Optimization; to improve a website's visibility on search engines.",
+            prize: "your website's pages SEO optimized on a standard package and a free logo! 📈"
+        },
+        {
+            question: "How can a custom QR code benefit a startup business?",
+            options: [
+                "It provides a quick and easy way for customers to access your website, contact information, or social media pages, linking offline and online marketing efforts.",
+                "It replaces the need for a website.",
+                "It makes a business look more professional.",
+                "It helps a business get more followers on Instagram."
+            ],
+            answer: "It provides a quick and easy way for customers to access your website, contact information, or social media pages, linking offline and online marketing efforts.",
+            prize: "a free custom QR code with the purchase of a startup package! 📱"
+        },
+        {
+            question: "Why is investing in a 'Premium Web Design' package a smart choice for long-term business growth?",
+            options: [
+                "It is the cheapest option available.",
+                "It provides a fully customized, scalable, and high-performing website built to grow with your business, unlike a basic template site.",
+                "It includes only basic features.",
+                "It is only for large, established companies."
+            ],
+            answer: "It provides a fully customized, scalable, and high-performing website built to grow with your business, unlike a basic template site.",
+            prize: "a 30% discount on a premium web design! ✨"
+        },
+        {
+            question: "What key feature distinguishes an 'Ultimate Premium' website from other packages?",
+            options: [
+                "It's the least expensive package.",
+                "It has limited design options.",
+                "It includes the most comprehensive set of advanced features, such as enhanced analytics, custom integrations, and priority support, providing the highest level of performance and functionality.",
+                "It requires no professional assistance."
+            ],
+            answer: "It includes the most comprehensive set of advanced features, such as enhanced analytics, custom integrations, and priority support, providing the highest level of performance and functionality.",
+            prize: "a 40% discount on an ultimate premium package! ✨"
+        },
+        {
+            question: "Can AI design a high-quality website without professional assistance?",
+            options: [
+                "Yes, AI can do everything a professional can.",
+                "Yes, AI is smarter than any human designer.",
+                "No, AI is a tool that requires a professional with field knowledge to assist and guide it.",
+                "Only if the user has a background in programming."
+            ],
+            answer: "No, AI is a tool that requires a professional with field knowledge to assist and guide it.",
+            prize: "a free logo design with the purchase of a standard or landing page package! 🎨"
+        }
+    ];
+
+    // Functions to show/hide sections
+    const showSection = (sectionId) => {
+        document.querySelectorAll('section').forEach(section => {
+            section.style.display = 'none';
+        });
+        document.getElementById(sectionId).style.display = 'block';
+    };
+
+    const displayQuestion = () => {
+        if (currentQuestionIndex < gameData.length) {
+            const q = gameData[currentQuestionIndex];
+            questionText.textContent = q.question;
+            questionOptions.innerHTML = "";
+            q.options.forEach(option => {
+                const li = document.createElement("li");
+                const label = document.createElement("label");
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.name = "answer";
+                input.value = option;
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(option));
+                li.appendChild(label);
+                questionOptions.appendChild(li);
+            });
+            resultDiv.innerHTML = "";
+            // Smooth scroll to the question section
+            questionForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            endGame(false); // Lost all questions
+        }
+    };
+
+    const showConfetti = () => {
+        const colors = ['#f0f', '#0ff', '#ff0', '#0f0', '#f80'];
+        for (let i = 0; i < 100; i++) {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            confetti.style.left = `${Math.random() * 100}vw`;
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.animationDelay = `${Math.random() * 2}s`;
+            confettiContainer.appendChild(confetti);
+        }
+        setTimeout(() => {
+            confettiContainer.innerHTML = '';
+        }, 5000);
+    };
+
+    const endGame = (won) => {
+        showSection('final-message-section');
+        const form = document.getElementById('demo-form');
+
+        // Form Submission Endpoint
+        const submissionEndpoint = form.action;
+
+        // Get the form data
+        const formData = new FormData(form);
+        const result = won ? `WINNER! Won prize: ${gameData[currentQuestionIndex].prize}` : "Did not win. - Lost Game";
+        
+        // Append the game result to the form data
+        formData.append('gameResult', result);
+        
+        // Send the full form data to the endpoint
+        fetch(submissionEndpoint, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'Accept': 'application/json'
+            }
+        })
+        .then(response => console.log('Form submission successful', response))
+        .catch(error => console.error('Form submission failed', error));
+
+        if (won) {
+            finalMessageTitle.innerHTML = `<span class="animated-text">Congratulations, You Won!</span> <span class="animated-emoji">😃</span>`;
+            finalMessageText.innerHTML = `You've won ${gameData[currentQuestionIndex].prize}<br><br>We will be contacting you with your prize.`;
+            showConfetti();
+            document.getElementById('final-message-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            finalMessageTitle.textContent = "Thank You for Playing!";
+            finalMessageText.innerHTML = `You've used all your attempts.<br>We appreciate your participation. You can still sign up for a free demo!`;
+        }
+    };
+
+    // Event Listeners
+
+    // 1. START GAME BUTTON (Form Validation and Scroll)
+    startGameBtn.addEventListener("click", (e) => {
+        e.preventDefault(); 
+
+        if (demoForm.checkValidity()) {
+            showSection('game-section');
+            displayQuestion();
+            document.getElementById('game-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            const firstInvalid = demoForm.querySelector(':invalid');
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                demoForm.reportValidity(); 
+            }
+        }
+    });
+    
+    // 2. EXIT GAME BUTTON 
+    exitGameBtn.addEventListener("click", () => {
+        if (window.opener && !window.opener.closed) {
+             window.close();
+        } else {
+            // Fallback for security policies
+            window.location.href = 'about:blank'; 
+        }
+    });
+    
+    // 3. SCROLL TO SUBMIT BUTTON WHEN OPTION SELECTED (New Logic)
+    questionOptions.addEventListener("change", (e) => {
+        // Check if the change event was on a radio button named 'answer'
+        if (e.target.type === 'radio' && e.target.name === 'answer') {
+            // Smooth scroll to the submit button to prompt the next action
+            submitAnswerBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+
+    // 4. SUBMIT ANSWER BUTTON (Game Logic and Scroll on Miss)
+    questionForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (hasWon) {
+            return;
+        }
+        const selectedOption = document.querySelector('input[name="answer"]:checked');
+        if (!selectedOption) {
+            resultDiv.textContent = "Please select an answer.";
+            return;
+        }
+
+        const isCorrect = selectedOption.value === gameData[currentQuestionIndex].answer;
+        
+        if (isCorrect) {
+            hasWon = true;
+            endGame(true);
+        } else {
+            resultDiv.innerHTML = `<span style="color: red;">Wrong answer.</span> The correct answer was: <b>${gameData[currentQuestionIndex].answer}</b>.`;
+            currentQuestionIndex++;
+            
+            // --- SCROLL TO FEEDBACK ON WRONG ANSWER (Previous Request) ---
+            // Scroll to the top of the result div to show the answer feedback immediately
+            setTimeout(() => {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 50);
+
+            if (currentQuestionIndex < gameData.length) {
+                setTimeout(displayQuestion, 6000); // Wait 6 seconds before showing the next question
+            } else {
+                endGame(false);
+            }
+        }
+    });
+
+    // Scroll buttons logic
+    const scrollUpBtn = document.querySelector('.scroll-up-btn');
+    const scrollDownBtn = document.querySelector('.scroll-down-btn');
+
+    scrollUpBtn.addEventListener('click', () => {
+        scrollContainer.scrollTop -= 50;
+    });
+
+    scrollDownBtn.addEventListener('click', () => {
+        scrollContainer.scrollTop += 50;
+    });
+});
+</script>
+</body>
+</html>
