@@ -88,9 +88,80 @@
         .message-box-content p { margin-bottom: 20px; line-height: 1.5; }
         .message-box-content button { background: #1d4ed8; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1em; }
         .message-box-content button:hover { background: #103ba6; }
+        
+        /* NEW: Audio activation overlay */
+        .audio-activation-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+        }
+        .audio-activation-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .audio-activation-content h3 {
+            color: #1d4ed8;
+            margin-bottom: 15px;
+        }
+        .audio-activation-btn {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        .audio-activation-btn:hover {
+            background: #103ba6;
+        }
+        
+        /* NEW: Smooth scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            right: 10px;
+            background: #1d4ed8;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
+    <!-- NEW: Audio element for celebration with better compatibility -->
+    <audio id="bellSound" preload="auto">
+        <source src="mixkit-happy-bells-notification-937.mp3" type="audio/mpeg">
+        <source src="mixkit-happy-bells-notification-937.wav" type="audio/wav">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- NEW: Audio activation overlay -->
+    <div id="audioActivationOverlay" class="audio-activation-overlay">
+        <div class="audio-activation-content">
+            <h3>🎵 Enable Sound for Full Celebration Experience! 🎵</h3>
+            <p>Click the button below to enable sound effects for when you win exciting prizes!</p>
+            <button id="activateAudioBtn" class="audio-activation-btn">Enable Sound Effects</button>
+        </div>
+    </div>
+
     <div class="outer-page-wrapper">
         <header>
             <h1>Sign Up for a Free Website Demo & Play to Win a Digital Marketing Prize!</h1>
@@ -106,10 +177,10 @@
                 <li>It's your chance to see how we can bring your vision to life! Fill out the form now and let's get started on creating something amazing together!</li>
             </ul>
             <p>
-                Once you’ve filled out the application, you’ll enter the fun game! This game will help you learn more about digital marketing in an engaging and interactive way. You’ll answer questions on topics like SEO, social media, and other marketing strategies. You have <b>three chances</b> to answer correctly—if you miss a question, you’ll have two more attempts to win! If you win, the game will tell you what prize you’ve earned, such as discounts on services like reputation management or SEO. After the game, I’ll contact you personally to help you claim your prize!
+                Once you've filled out the application, you'll enter the fun game! This game will help you learn more about digital marketing in an engaging and interactive way. You'll answer questions on topics like SEO, social media, and other marketing strategies. You have <b>three chances</b> to answer correctly—if you miss a question, you'll have two more attempts to win! If you win, the game will tell you what prize you've earned, such as discounts on services like reputation management or SEO. After the game, I'll contact you personally to help you claim your prize!
             </p>
             <p>
-                Remember, you can <b>only win once</b>, and you’ll know right away what you’ve won.
+                Remember, you can <b>only win once</b>, and you'll know right away what you've won.
             </p>
         </header>
         <div class="main-form-and-game-container">
@@ -203,6 +274,55 @@
     </div>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+    // NEW: Audio element with better compatibility
+    const bellSound = document.getElementById("bellSound");
+    const audioActivationOverlay = document.getElementById("audioActivationOverlay");
+    const activateAudioBtn = document.getElementById("activateAudioBtn");
+    
+    let audioEnabled = false;
+
+    // NEW: Audio activation function
+    const enableAudio = () => {
+        // Create a silent audio context to unlock audio
+        const silentAudio = new Audio();
+        silentAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==";
+        
+        silentAudio.play().then(() => {
+            // Audio is now unlocked!
+            audioEnabled = true;
+            audioActivationOverlay.style.display = 'none';
+            console.log("Audio enabled successfully!");
+            
+            // Test the celebration sound quietly
+            bellSound.volume = 0.1;
+            bellSound.currentTime = 0;
+            bellSound.play().then(() => {
+                console.log("Test audio played successfully!");
+                bellSound.pause();
+                bellSound.currentTime = 0;
+                bellSound.volume = 1.0; // Reset to full volume for actual celebration
+            }).catch(e => {
+                console.log("Test audio failed:", e);
+            });
+            
+        }).catch(e => {
+            console.log("Silent audio failed:", e);
+            // Fallback: just hide the overlay and hope for the best
+            audioEnabled = true;
+            audioActivationOverlay.style.display = 'none';
+        });
+    };
+
+    // Activate audio when user clicks the button
+    activateAudioBtn.addEventListener('click', enableAudio);
+
+    // Also enable audio when user starts interacting with the form
+    document.addEventListener('click', () => {
+        if (!audioEnabled) {
+            enableAudio();
+        }
+    }, { once: true });
+
     // States dropdown population
     const states = [
         "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "Florida",
@@ -238,12 +358,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const finalMessageText = document.getElementById("final-message-text");
     const confettiContainer = document.getElementById("confetti-container");
     const scrollContainer = document.getElementById('game');
-    const submitAnswerBtn = document.getElementById("submit-answer"); // Declaring the submit button element
+    const submitAnswerBtn = document.getElementById("submit-answer");
 
     let currentQuestionIndex = 0;
     let hasWon = false;
 
-    // List of form fields for sequential smooth scrolling
+    // FIXED: Much simpler and smoother scrolling approach
     const formFields = [
         document.getElementById('name'),
         document.getElementById('phone'),
@@ -252,9 +372,11 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById('city'),
         document.getElementById('state'),
         document.getElementById('years'),
-        document.getElementById('hasWebsiteGroup')
+        document.getElementById('hasWebsiteGroup'),
+        websiteUrlInput,
+        startGameBtn
     ];
-    
+
     // Website Yes/No logic
     const toggleWebsiteFields = () => {
         if (websiteYes.checked) {
@@ -263,71 +385,136 @@ document.addEventListener("DOMContentLoaded", () => {
             if (websiteUrlInput.value === '') {
                 websiteUrlInput.value = 'www.';
             }
-            // Add website URL to scroll list if "Yes" is selected
-            if (!formFields.includes(websiteUrlInput)) {
-                formFields.splice(formFields.indexOf(document.getElementById('hasWebsiteGroup')) + 1, 0, websiteUrlInput);
-            }
         } else if (websiteNo.checked) {
             websiteContainer.style.display = "none";
             websiteUrlInput.removeAttribute('required');
             websiteUrlInput.value = '';
-            // Remove website URL from scroll list if "No" is selected
-            const index = formFields.indexOf(websiteUrlInput);
-            if (index > -1) {
-                formFields.splice(index, 1);
-            }
         }
     };
 
     websiteYes.addEventListener("change", toggleWebsiteFields);
     websiteNo.addEventListener("change", toggleWebsiteFields);
 
-    // Function to scroll to the next field (Smooth Form Scroll)
-    const scrollToNextField = (currentElement) => {
-        const index = formFields.findIndex(field => {
-            return field === currentElement || (field.contains && field.contains(currentElement));
-        });
+    // FIXED: Much smoother scrolling function
+    const smoothScrollToElement = (element) => {
+        if (!element) return;
+        
+        const elementRect = element.getBoundingClientRect();
+        const scrollContainerRect = scrollContainer.getBoundingClientRect();
+        const offsetTop = elementRect.top - scrollContainerRect.top + scrollContainer.scrollTop - 50; // 50px offset for better visibility
+        
+        const startPosition = scrollContainer.scrollTop;
+        const distance = offsetTop - startPosition;
+        const duration = 800; // Longer duration for smoother scroll
+        let startTime = null;
 
-        if (index !== -1 && index < formFields.length - 1) {
-            const nextElement = formFields[index + 1];
-            if (nextElement.id === 'websiteUrl' && websiteNo.checked) {
-                return; 
-            }
-            setTimeout(() => {
-                nextElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                if (nextElement.tagName === 'INPUT' || nextElement.tagName === 'SELECT') {
-                    nextElement.focus();
+        function animation(currentTime) {
+            if (startTime === null) startTime = currentTime;
+            const timeElapsed = currentTime - startTime;
+            const progress = Math.min(timeElapsed / duration, 1);
+            
+            // Easing function for smooth acceleration and deceleration
+            const easeInOutCubic = progress < 0.5 
+                ? 4 * progress * progress * progress 
+                : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+            
+            scrollContainer.scrollTop = startPosition + (distance * easeInOutCubic);
+            
+            if (timeElapsed < duration) {
+                requestAnimationFrame(animation);
+            } else {
+                // Focus the element after scrolling completes
+                if (element.tagName === 'INPUT' || element.tagName === 'SELECT') {
+                    setTimeout(() => element.focus(), 100);
                 }
-            }, 100); 
+            }
+        }
+        
+        requestAnimationFrame(animation);
+    };
+
+    // FIXED: Simple and reliable field navigation
+    const navigateToNextField = (currentField) => {
+        const currentIndex = formFields.indexOf(currentField);
+        if (currentIndex === -1 || currentIndex >= formFields.length - 1) return;
+
+        let nextField = formFields[currentIndex + 1];
+        
+        // Skip website URL field if "No" is selected for website
+        if (nextField === websiteUrlInput && websiteNo.checked) {
+            nextField = formFields[currentIndex + 2]; // Skip to start game button
+        }
+        
+        // Skip start game button if we're not at the end of regular fields
+        if (nextField === startGameBtn && currentIndex < formFields.length - 2) {
+            nextField = formFields[currentIndex + 1];
+        }
+
+        if (nextField) {
+            smoothScrollToElement(nextField);
         }
     };
 
-    // Attach scroll handler to all input/select fields on blur
-    formFields.forEach(field => {
+    // FIXED: Clean event listeners for form fields
+    formFields.forEach((field, index) => {
+        if (!field) return;
+        
         if (field.tagName === 'INPUT' || field.tagName === 'SELECT') {
-            field.addEventListener('blur', () => {
-                if (field.checkValidity() && field.value.trim() !== "") {
-                    scrollToNextField(field);
-                }
-            });
-        } 
-        else if (field.id === 'hasWebsiteGroup') {
-            field.addEventListener('change', (e) => {
-                if (e.target.name === 'hasWebsite') {
-                    if (e.target.id === 'has-website-yes') {
-                        scrollToNextField(e.target);
-                    } else {
-                        setTimeout(() => {
-                            startGameBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }, 100);
+            // Handle Enter key
+            field.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (field.checkValidity() && field.value.trim() !== "") {
+                        navigateToNextField(field);
                     }
                 }
+            });
+            
+            // Handle blur (when user clicks away or tabs out)
+            field.addEventListener('blur', () => {
+                if (field.checkValidity() && field.value.trim() !== "") {
+                    setTimeout(() => navigateToNextField(field), 200);
+                }
+            });
+        }
+        
+        // Special handling for radio buttons
+        else if (field.id === 'hasWebsiteGroup') {
+            const radios = field.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    setTimeout(() => {
+                        if (websiteYes.checked) {
+                            smoothScrollToElement(websiteUrlInput);
+                            setTimeout(() => websiteUrlInput.focus(), 600);
+                        } else {
+                            smoothScrollToElement(startGameBtn);
+                        }
+                    }, 300);
+                });
             });
         }
     });
 
+    // Handle website URL field separately
+    if (websiteUrlInput) {
+        websiteUrlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (websiteUrlInput.checkValidity() && websiteUrlInput.value.trim() !== "") {
+                    smoothScrollToElement(startGameBtn);
+                }
+            }
+        });
+        
+        websiteUrlInput.addEventListener('blur', () => {
+            if (websiteUrlInput.checkValidity() && websiteUrlInput.value.trim() !== "") {
+                setTimeout(() => smoothScrollToElement(startGameBtn), 200);
+            }
+        });
+    }
 
-    // Game questions and prizes
+    // Game questions and prizes (unchanged)
     const gameData = [
         {
             question: "Why is a good reputation management strategy important for a business?",
@@ -408,6 +595,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     ];
 
+    // [Rest of your existing functions remain exactly the same...]
     // Functions to show/hide sections
     const showSection = (sectionId) => {
         document.querySelectorAll('section').forEach(section => {
@@ -435,7 +623,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             resultDiv.innerHTML = "";
             // Smooth scroll to the question section
-            questionForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            smoothScrollToElement(questionForm);
         } else {
             endGame(false); // Lost all questions
         }
@@ -454,6 +642,35 @@ document.addEventListener("DOMContentLoaded", () => {
         setTimeout(() => {
             confettiContainer.innerHTML = '';
         }, 5000);
+    };
+
+    // UPDATED: Function to play celebration audio with better error handling
+    const playCelebrationAudio = () => {
+        if (!audioEnabled) {
+            console.log("Audio not enabled yet");
+            return;
+        }
+        
+        bellSound.currentTime = 0;
+        bellSound.play().then(() => {
+            console.log("Celebration audio played successfully!");
+        }).catch(e => {
+            console.log("Celebration audio failed:", e);
+            // Try one more time with user interaction
+            document.body.click(); // Simulate a click to unlock audio
+            setTimeout(() => {
+                bellSound.currentTime = 0;
+                bellSound.play().catch(e2 => {
+                    console.log("Second attempt failed:", e2);
+                });
+            }, 100);
+        });
+    };
+
+    // NEW: Function to stop celebration audio
+    const stopCelebrationAudio = () => {
+        bellSound.pause();
+        bellSound.currentTime = 0;
     };
 
     const endGame = (won) => {
@@ -485,7 +702,8 @@ document.addEventListener("DOMContentLoaded", () => {
             finalMessageTitle.innerHTML = `<span class="animated-text">Congratulations, You Won!</span> <span class="animated-emoji">😃</span>`;
             finalMessageText.innerHTML = `You've won ${gameData[currentQuestionIndex].prize}<br><br>We will be contacting you with your prize.`;
             showConfetti();
-            document.getElementById('final-message-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            playCelebrationAudio(); // Play celebration audio when they win
+            smoothScrollToElement(finalMessageSection);
         } else {
             finalMessageTitle.textContent = "Thank You for Playing!";
             finalMessageText.innerHTML = `You've used all your attempts.<br>We appreciate your participation. You can still sign up for a free demo!`;
@@ -501,18 +719,19 @@ document.addEventListener("DOMContentLoaded", () => {
         if (demoForm.checkValidity()) {
             showSection('game-section');
             displayQuestion();
-            document.getElementById('game-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
         } else {
             const firstInvalid = demoForm.querySelector(':invalid');
             if (firstInvalid) {
-                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                smoothScrollToElement(firstInvalid);
                 demoForm.reportValidity(); 
             }
         }
     });
     
-    // 2. EXIT GAME BUTTON 
+    // 2. EXIT GAME BUTTON (NEW: Stop audio when exiting)
     exitGameBtn.addEventListener("click", () => {
+        stopCelebrationAudio(); // Stop celebration audio
+        
         if (window.opener && !window.opener.closed) {
              window.close();
         } else {
@@ -521,12 +740,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
     
-    // 3. SCROLL TO SUBMIT BUTTON WHEN OPTION SELECTED (New Logic)
+    // 3. SCROLL TO SUBMIT BUTTON WHEN OPTION SELECTED
     questionOptions.addEventListener("change", (e) => {
-        // Check if the change event was on a radio button named 'answer'
         if (e.target.type === 'radio' && e.target.name === 'answer') {
-            // Smooth scroll to the submit button to prompt the next action
-            submitAnswerBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            smoothScrollToElement(submitAnswerBtn);
         }
     });
 
@@ -551,14 +768,12 @@ document.addEventListener("DOMContentLoaded", () => {
             resultDiv.innerHTML = `<span style="color: red;">Wrong answer.</span> The correct answer was: <b>${gameData[currentQuestionIndex].answer}</b>.`;
             currentQuestionIndex++;
             
-            // --- SCROLL TO FEEDBACK ON WRONG ANSWER (Previous Request) ---
-            // Scroll to the top of the result div to show the answer feedback immediately
             setTimeout(() => {
-                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                smoothScrollToElement(resultDiv);
             }, 50);
 
             if (currentQuestionIndex < gameData.length) {
-                setTimeout(displayQuestion, 6000); // Wait 6 seconds before showing the next question
+                setTimeout(displayQuestion, 6000);
             } else {
                 endGame(false);
             }
